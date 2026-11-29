@@ -25,7 +25,8 @@ check, or a clear refusal when the documents do not contain the answer.
 - **Accounts:** signup and login, bcrypt password hashes, JWT, per-user isolation.
 - **Multilingual:** ask in Urdu or Arabic over English documents; the answer uses your language.
 - **Monitoring:** per-step traces, p50 and p95 latency, tokens, estimated cost and error rate.
-- **Frontend:** React, responsive, light and dark themes.
+- **Frontend:** React, three columns (documents and chat history, conversation, citations and
+  retrieved chunks), responsive, light and dark themes.
 
 ## Setup (Windows PowerShell, Python 3.13)
 

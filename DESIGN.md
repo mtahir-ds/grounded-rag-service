@@ -139,6 +139,12 @@ with citations, retrieved chunks, scores, tokens and timings → trace stored.
 - **React with htm, vendored locally:** component UI with no Node build, deployed with the API on one
   origin (no CORS), and a strict content security policy. Rejected Next.js or Vite (second build and
   deployment). Trade-off: no TypeScript or bundling.
+- **Layout:** documents and chat history on the left, the conversation in the centre, and the
+  selected answer's citations, retrieved chunks, count and scores on the right.
+- **Chat history:** stored in the browser (`localStorage`, per user), so no conversation is kept on
+  the server. Answers that used a deleted document are removed from it. Trade-off: history does not
+  follow the user to another device, stays on that computer after logout, and each question is
+  answered without earlier turns.
 - **Vercel:** free, deploys from GitHub. Render did not load for me. Trade-offs: 4.5 MB request
   limit, cold starts, no system packages, per-instance memory.
 
