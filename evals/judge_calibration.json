@@ -1,0 +1,12 @@
+[
+ {"question":"How many days of annual leave are there?","context":"Employees receive 24 days of paid annual leave.","reference":"24 days.","answer":"Employees get 24 days of annual leave.","correctness":1,"supported":true},
+ {"question":"How many days of annual leave are there?","context":"Employees receive 24 days of paid annual leave.","reference":"24 days.","answer":"Employees get 30 days of annual leave.","correctness":0,"supported":false},
+ {"question":"What is the minimum password length?","context":"Passwords must be at least 14 characters long.","reference":"At least 14 characters.","answer":"A password needs fourteen or more characters.","correctness":1,"supported":true},
+ {"question":"What is the minimum password length?","context":"Passwords must be at least 14 characters long.","reference":"At least 14 characters.","answer":"Passwords must be rotated every month.","correctness":0,"supported":false},
+ {"question":"When are reviews held and when do salaries change?","context":"Reviews are in June and December. Salary changes take effect on 1 February.","reference":"June and December; 1 February.","answer":"Reviews are held in June and December.","correctness":0.5,"supported":true},
+ {"question":"Who approves a PKR 90,000 claim?","context":"| PKR 25,001 to 150,000 | Department head |","reference":"The department head.","answer":"The team lead approves it.","correctness":0,"supported":false},
+ {"question":"Who approves a PKR 90,000 claim?","context":"| PKR 25,001 to 150,000 | Department head |","reference":"The department head.","answer":"It is approved by the department head.","correctness":1,"supported":true},
+ {"question":"ماہانہ پارکنگ پاس کی قیمت کیا ہے؟","context":"A monthly parking pass costs PKR 3,000.","reference":"PKR 3,000.","answer":"ماہانہ پارکنگ پاس کی قیمت PKR 3,000 ہے۔","correctness":1,"supported":true},
+ {"question":"What is the hotel limit abroad?","context":"The hotel limit is USD 170 per night abroad.","reference":"USD 170 per night.","answer":"The hotel limit abroad is USD 170 per night, and breakfast is always free.","correctness":1,"supported":false},
+ {"question":"How long is the buddy programme?","context":"Every new joiner gets a buddy for 8 weeks.","reference":"8 weeks.","answer":"The documents do not say.","correctness":0,"supported":false}
+]
