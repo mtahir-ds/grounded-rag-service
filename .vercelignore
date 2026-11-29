@@ -1,0 +1,10 @@
+# Not needed at run time
+.env
+.venv
+tests
+notebooks
+docs
+evals
+corpus
+requirements-dev.txt
+requirements-eval.txt
