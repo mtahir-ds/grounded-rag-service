@@ -1,0 +1,75 @@
+"""Application settings and constants.
+
+Every tunable value lives here. Secrets are read only from environment
+variables (or a local, git-ignored ``.env`` file).
+"""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+class Settings(BaseSettings):
+    """Typed settings; each field can be overridden by an environment variable."""
+
+    model_config = SettingsConfigDict(env_file=BASE_DIR / ".env", extra="ignore")
+
+    # Secrets
+    gemini_api_key: SecretStr = SecretStr("")
+    groq_api_key: SecretStr = SecretStr("")
+    qdrant_url: str = ""
+    qdrant_api_key: SecretStr = SecretStr("")
+    jwt_secret: SecretStr = SecretStr("")
+
+    # Models
+    # Answer models are tried in order: primary, Gemini fallback, then Groq
+    llm_model: str = "gemini-3.8-flash"
+    gemini_fallback_model: str = "gemini-3.5-flash-lite"
+    fallback_llm_model: str = "openai/gpt-oss-20b"  # Groq
+    judge_model: str = "openai/gpt-oss-120b"  # Groq, independent of the answering model
+    prompt_guard_model: str = "meta-llama/llama-prompt-guard-2-86m"  # Groq
+    embedding_model: str = "gemini-embedding-2"
+    embedding_dimensions: int = 1536
+
+    # Qdrant collections
+    chunks_collection: str = "rag_chunks"
+    documents_collection: str = "rag_documents"
+    users_collection: str = "rag_users"
+
+    # Chunking (token counts are estimated from characters)
+    chunk_size_tokens: int = 500
+    chunk_overlap_tokens: int = 80
+    chars_per_token: int = 4
+
+    # Retrieval
+    top_k: int = 5
+    score_threshold: float = 0.35
+
+    # Limits (Vercel rejects request bodies above 4.5 MB)
+    max_upload_mb: int = 4
+    max_pages: int = 200
+    max_chunks_per_document: int = 600
+    max_question_chars: int = 1000
+    rate_limit_per_minute: int = 20
+
+    # External call resilience
+    request_timeout_seconds: float = 30.0
+    max_retries: int = 3
+    embedding_batch_size: int = 32
+    max_concurrency: int = 4
+
+    # Authentication
+    jwt_algorithm: str = "HS256"
+    access_token_minutes: int = 60
+
+    log_level: str = "INFO"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return the cached settings instance."""
+    return Settings()

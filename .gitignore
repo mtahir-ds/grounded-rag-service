@@ -1,0 +1,17 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Tooling and local data
+.ipynb_checkpoints/
+.vercel/
+.vscode/
+data/
+*.log
