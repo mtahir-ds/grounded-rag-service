@@ -4,9 +4,10 @@ import uuid
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, FastAPI, File, Response, UploadFile, status
+from fastapi.staticfiles import StaticFiles
 
 from app import http
-from app.config import get_settings
+from app.config import BASE_DIR, get_settings
 from app.dependencies import Services, ServicesDep, UserDep, build_services, limit_auth
 from app.schemas import (
     AskRequest,
@@ -103,6 +104,8 @@ def create_app(services: Services | None = None) -> FastAPI:
     http.install(application)
     for router in (auth, documents, chat, system):
         application.include_router(router)
+    # Mounted last so API routes take precedence over static files.
+    application.mount("/", StaticFiles(directory=BASE_DIR / "frontend", html=True), name="frontend")
     return application
 
 

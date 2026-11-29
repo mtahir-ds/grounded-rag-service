@@ -73,6 +73,8 @@ async def _log_requests(
     response.headers["X-Request-ID"] = request.state.request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
+    if request.url.path not in ("/docs", "/redoc"):  # those pages load assets from a CDN
+        response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'"
     return response
 
 

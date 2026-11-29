@@ -182,6 +182,13 @@ def test_rate_limit_returns_429(client):
     assert codes[-1] == 429
 
 
+def test_frontend_is_served(client):
+    page = client.get("/")
+    assert page.status_code == 200 and "script.js" in page.text
+    assert "default-src 'self'" in page.headers["Content-Security-Policy"]
+    assert client.get("/vendor/react.js").status_code == 200
+
+
 def test_health_and_docs(client):
     assert client.get("/health").json() == {"status": "ok"}
     assert "/api/chat/ask" in client.get("/openapi.json").json()["paths"]
