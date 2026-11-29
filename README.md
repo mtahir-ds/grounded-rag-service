@@ -106,6 +106,30 @@ tiers a fresh run can take 15 minutes or more because of rate limits.
 
 Regenerate the test documents with `python -m scripts.make_corpus`.
 
+## Edge cases
+
+| Case | Behaviour | Try it with |
+|---|---|---|
+| Question before any upload | Says no documents are uploaded | A new account |
+| Question the documents cannot answer | Clear refusal, no citations | "What is the dental insurance limit?" |
+| Empty or blank file | 400 `empty_file` / `no_extractable_text` | `demo_files/02`, `03` |
+| Unsupported or fake type | 415 | `demo_files/01`, `04` |
+| Corrupt, encrypted, script or macro file | 400 `corrupt_file` / `unsafe_file` | `demo_files/05` to `08` |
+| Very large file | 413 | `demo_files/09` |
+| Non-English text and symbols | Extracted and answerable | `demo_files/10` |
+| Scanned PDF | Read with OCR | `corpus/facilities_notice_scanned.pdf` |
+| Same file twice, also simultaneously | One 201, then 409 | `scripts.demo_concurrency` |
+| Deleted document | Vectors removed; asking for its id gives 404 | Delete, then ask again |
+| Contradicting documents | Both versions reported with citations | "How many days of annual leave do employees get?" |
+| Hidden instructions in a file | Flagged and ignored | `corpus/vendor_support_note.md` |
+| Model timeout or outage | Fallback model, otherwise 503 | `LLM_MODEL=does-not-exist` |
+| Too many requests | 429 with `Retry-After` | `scripts.demo_concurrency` |
+
+```powershell
+python -m scripts.make_demo_files                      # creates demo_files/
+python -m scripts.demo_concurrency http://127.0.0.1:8000
+```
+
 ## Deployment (Vercel)
 
 1. Import the GitHub repository in Vercel (framework preset: FastAPI).
