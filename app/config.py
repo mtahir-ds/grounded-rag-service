@@ -74,7 +74,7 @@ class Settings(BaseSettings):
     max_pages: int = 200
     max_chunks_per_document: int = 600
     max_question_chars: int = 1000
-    rate_limit_per_minute: int = 20
+    rate_limit_per_minute: int = 60
     auth_rate_limit_per_minute: int = 10
 
     # External call resilience

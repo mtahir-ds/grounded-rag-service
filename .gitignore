@@ -15,4 +15,5 @@ __pycache__/
 .vscode/
 data/
 evals/.cache/
+demo_files/
 *.log
