@@ -57,5 +57,6 @@
       return request("/api/documents/upload", { method: "POST", form });
     },
     ask: (body) => request("/api/chat/ask", { method: "POST", json: body }),
+    metrics: () => request("/api/metrics"),
   };
 })();

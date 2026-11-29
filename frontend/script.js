@@ -269,7 +269,82 @@
       </div>`;
   }
 
+  function Monitoring() {
+    const [data, setData] = useState(null);
+    const [error, setError] = useState("");
+
+    const load = useCallback(async () => {
+      try {
+        setData(await api.metrics());
+        setError("");
+      } catch (problem) {
+        setError(describe(problem));
+      }
+    }, []);
+
+    useEffect(() => { load(); }, [load]);
+
+    if (error) return html`<main className="monitor"><${Alert}>${error}<//></main>`;
+    if (!data) return html`<main className="monitor"><p className="muted pulse">Loading metrics…</p></main>`;
+
+    const money = (value) => `$${value.toFixed(6)}`;
+    const tiles = [
+      ["Questions", data.requests],
+      ["Answered", data.answered],
+      ["Blocked", data.blocked],
+      ["Error rate", `${(data.error_rate * 100).toFixed(1)}%`],
+      ["Latency p50", `${data.latency_p50_ms} ms`],
+      ["Latency p95", `${data.latency_p95_ms} ms`],
+      ["Tokens in / out", `${data.input_tokens} / ${data.output_tokens}`],
+      ["Cost per question", money(data.cost_per_question_usd)],
+      ["Total cost", money(data.total_cost_usd)],
+    ];
+    const slowest = Math.max(1, ...Object.values(data.step_p50_ms));
+
+    return html`
+      <main className="monitor">
+        <div className="row">
+          <h2>Your questions</h2>
+          <button className="primary" onClick=${load}>Refresh</button>
+        </div>
+        <div className="tiles">
+          ${tiles.map(([label, value]) => html`
+            <div className="card" key=${label}><span className="muted small">${label}</span><strong>${value}</strong></div>`)}
+        </div>
+        <p className="muted small">Costs are estimates at paid-tier list prices; the free tier is not billed.</p>
+        <section className="card">
+          <h2>Median time per step</h2>
+          ${Object.entries(data.step_p50_ms).map(([step, ms]) => html`
+            <div key=${step}>
+              <span className="small">${step}: ${ms} ms</span>
+              <div className="bar"><div style=${{ width: `${(ms / slowest) * 100}%` }}></div></div>
+            </div>`)}
+        </section>
+        <section className="card scroll">
+          <h2>Recent traces</h2>
+          <table>
+            <thead><tr>${["Time", "Request", "Status", "Model", "Total ms", "Steps (ms)", "Tokens", "Cost"]
+              .map((h) => html`<th key=${h}>${h}</th>`)}</tr></thead>
+            <tbody>
+              ${data.recent.map((t) => html`
+                <tr key=${t.request_id}>
+                  <td>${new Date(t.created_at).toLocaleTimeString()}</td>
+                  <td><code>${t.request_id}</code></td>
+                  <td>${t.http_status} ${t.status}</td>
+                  <td>${t.model ?? "-"}</td>
+                  <td>${t.latency_ms}</td>
+                  <td>${Object.entries(t.timings_ms).map(([k, v]) => `${k} ${v}`).join(", ") || "-"}</td>
+                  <td>${t.input_tokens}/${t.output_tokens}</td>
+                  <td>${money(t.cost_usd)}</td>
+                </tr>`)}
+            </tbody>
+          </table>
+        </section>
+      </main>`;
+  }
+
   function Workspace({ user, onSignOut }) {
+    const [view, setView] = useState("ask");
     const [documents, setDocuments] = useState([]);
     const [selected, setSelected] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -307,12 +382,16 @@
       <header className="topbar">
         <strong>Grounded RAG</strong>
         <nav>
+          <button onClick=${() => setView(view === "ask" ? "monitor" : "ask")}>
+            ${view === "ask" ? "Monitoring" : "Back to questions"}
+          </button>
           <a href="/docs" target="_blank" rel="noopener">API docs</a>
           <span>${user}</span>
           <button onClick=${onSignOut}>Log out</button>
         </nav>
       </header>
-      <main className="workspace">
+      ${view === "monitor" && html`<${Monitoring} />`}
+      <main className="workspace" hidden=${view !== "ask"}>
         <aside>
           <${Uploader} onUploaded=${refresh} />
           ${error && html`<${Alert}>${error}<//>`}

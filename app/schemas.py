@@ -156,6 +156,55 @@ class AskResponse(BaseModel):
     timings_ms: dict[str, int] = {}
 
 
+class Trace(BaseModel):
+    """One traced question. The question text itself is never stored."""
+
+    trace_id: str
+    request_id: str
+    owner_id: str
+    created_at: datetime
+    status: str  # answer status or error code
+    http_status: int
+    model: str | None = None
+    latency_ms: int
+    timings_ms: dict[str, int] = {}
+    chunk_count: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cost_usd: float = 0.0
+
+
+class TraceView(BaseModel):
+    request_id: str
+    created_at: datetime
+    status: str
+    http_status: int
+    model: str | None = None
+    latency_ms: int
+    timings_ms: dict[str, int] = {}
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cost_usd: float = 0.0
+
+
+class MetricsResponse(BaseModel):
+    """Aggregated monitoring figures for the caller's questions."""
+
+    requests: int
+    answered: int
+    blocked: int
+    errors: int
+    error_rate: float
+    latency_p50_ms: int
+    latency_p95_ms: int
+    step_p50_ms: dict[str, int]
+    input_tokens: int
+    output_tokens: int
+    total_cost_usd: float
+    cost_per_question_usd: float
+    recent: list[TraceView]
+
+
 class ErrorDetail(BaseModel):
     code: str
     message: str

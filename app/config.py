@@ -27,8 +27,8 @@ class Settings(BaseSettings):
 
     # Models
     # Answer models are tried in order: primary, Gemini fallback, then Groq
-    llm_model: str = "gemini-3.8-flash"
-    gemini_fallback_model: str = "gemini-3.5-flash-lite"
+    llm_model: str = "gemini-3.5-flash-lite"  # chosen from the availability probe, see EVAL.md
+    gemini_fallback_model: str = "gemini-3.1-flash-lite"
     fallback_llm_model: str = "openai/gpt-oss-20b"  # Groq
     judge_model: str = "openai/gpt-oss-120b"  # Groq, independent of the answering model
     prompt_guard_model: str = "meta-llama/llama-prompt-guard-2-86m"  # Groq
@@ -39,6 +39,16 @@ class Settings(BaseSettings):
     chunks_collection: str = "rag_chunks"
     documents_collection: str = "rag_documents"
     users_collection: str = "rag_users"
+    traces_collection: str = "rag_traces"
+
+    # Monitoring: USD per million (input, output) tokens at paid-tier list prices.
+    # Estimates used only for cost reporting; check the providers' pricing pages.
+    model_prices: dict[str, tuple[float, float]] = {
+        "gemini-3.5-flash-lite": (0.30, 2.50),
+        "gemini-3.1-flash-lite": (0.25, 1.50),
+        "openai/gpt-oss-20b": (0.075, 0.30),
+    }
+    metrics_window: int = 500  # most recent questions summarised per user
 
     # Chunking (token counts are estimated from characters)
     chunk_size_tokens: int = 500
@@ -47,7 +57,7 @@ class Settings(BaseSettings):
 
     # Retrieval
     top_k: int = 5
-    score_threshold: float = 0.35
+    score_threshold: float = 0.55  # below every answerable top score in the evaluation
     retrieval_mode: str = "dense"  # "dense" or "hybrid" (dense + keyword fusion)
     hybrid_candidates: int = 20
 
