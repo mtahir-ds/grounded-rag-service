@@ -10,7 +10,7 @@ import asyncio
 from qdrant_client import AsyncQdrantClient, models
 
 from app.config import Settings, get_settings
-from app.schemas import Chunk, DocumentRecord, RetrievedChunk
+from app.schemas import Chunk, DocumentRecord, RetrievedChunk, UserRecord
 from app.services.clients import qdrant_client
 from app.services.resilience import call_external
 
@@ -45,6 +45,7 @@ class VectorStore:
             )
             await self._ensure(self._settings.chunks_collection, vectors, ("owner_id", "document_id"))
             await self._ensure(self._settings.documents_collection, {}, ("owner_id",))
+            await self._ensure(self._settings.users_collection, {}, ())
             self._ready = True
 
     async def _ensure(self, name: str, vectors: object, indexes: tuple[str, ...]) -> None:
@@ -154,6 +155,26 @@ class VectorStore:
             records.extend(DocumentRecord.model_validate(p.payload) for p in points)
             if offset is None:
                 return sorted(records, key=lambda r: r.created_at, reverse=True)
+
+    async def save_user(self, user: UserRecord) -> None:
+        """Insert a user account."""
+        point = models.PointStruct(id=user.user_id, vector={}, payload=user.model_dump())
+        await call_external(
+            SERVICE,
+            lambda: self.client.upsert(self._settings.users_collection, points=[point], wait=True),
+        )
+
+    async def get_user(self, user_id: str) -> UserRecord | None:
+        """Return a user account by id."""
+        points = await call_external(
+            SERVICE,
+            lambda: self.client.retrieve(self._settings.users_collection, ids=[user_id]),
+        )
+        return UserRecord.model_validate(points[0].payload) if points else None
+
+    async def ping(self) -> None:
+        """Fail if the database cannot be reached."""
+        await call_external(SERVICE, lambda: self.client.get_collections(), attempts=1, timeout=5)
 
     async def delete_document(self, document_id: str) -> None:
         """Remove a registry entry (call after its chunks are deleted)."""

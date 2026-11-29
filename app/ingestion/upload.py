@@ -86,6 +86,11 @@ class IngestionService:
         logger.info("Ingested document %s with %d chunks", document_id, len(chunks))
         return record
 
+    async def list_documents(self, owner_id: str) -> list[DocumentRecord]:
+        """Return the owner's documents."""
+        await self._store.ensure_collections()
+        return await self._store.list_documents(owner_id)
+
     async def delete(self, owner_id: str, document_id: str) -> None:
         """Delete a document's vectors first, then its registry entry."""
         await self._store.ensure_collections()

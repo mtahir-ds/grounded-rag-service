@@ -48,6 +48,16 @@ class Settings(BaseSettings):
     # Retrieval
     top_k: int = 5
     score_threshold: float = 0.35
+    retrieval_mode: str = "dense"  # "dense" or "hybrid" (dense + keyword fusion)
+    hybrid_candidates: int = 20
+
+    # Answer generation and guardrails
+    llm_attempt_timeout_seconds: float = 10.0  # per model, before falling back
+    model_cooldown_seconds: float = 60.0  # skip a failing model for this long
+    llm_temperature: float = 0.1
+    max_answer_tokens: int = 2000
+    prompt_guard_enabled: bool = True
+    prompt_guard_threshold: float = 0.9
 
     # Limits (Vercel rejects request bodies above 4.5 MB)
     max_upload_mb: int = 4
@@ -55,6 +65,7 @@ class Settings(BaseSettings):
     max_chunks_per_document: int = 600
     max_question_chars: int = 1000
     rate_limit_per_minute: int = 20
+    auth_rate_limit_per_minute: int = 10
 
     # External call resilience
     request_timeout_seconds: float = 30.0
