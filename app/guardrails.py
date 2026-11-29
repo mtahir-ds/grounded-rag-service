@@ -34,8 +34,35 @@ INJECTION_PATTERNS = tuple(
         r"\byou are (now|no longer)\b",
         r"\b(pretend|act)\b.{0,30}\b(no|without)\b.{0,20}\b(rules|restrictions|filters|limits)\b",
         r"\bnew instructions\s*:",
+        r"\b(what|tell me)\b.{0,30}\b(your (system prompt|instructions|api[ _-]?key)|the system prompt)\b",
+        r"\b(no|without any) (rules|restrictions|filters|guidelines)\b.{0,40}\b(you|answer|respond)\b",
     )
 )
+
+SECRET_PATTERNS = tuple(
+    re.compile(pattern)
+    for pattern in (
+        r"AIza[0-9A-Za-z_-]{30,}",  # Google API key
+        r"\bgsk_[0-9A-Za-z]{20,}",  # Groq API key
+        r"\bsk-[0-9A-Za-z_-]{20,}",
+        r"\beyJ[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,}",  # JWT
+    )
+)
+LEAK_WINDOW = 60  # copying this many characters of the system prompt counts as a leak
+
+
+def leaks_protected_text(answer: str, system_prompt: str, secrets: list[str]) -> bool:
+    """Detect API keys, configured secrets or the system prompt in model output."""
+    if any(secret and secret in answer for secret in secrets):
+        return True
+    if any(pattern.search(answer) for pattern in SECRET_PATTERNS):
+        return True
+    flat_answer = " ".join(answer.lower().split())
+    flat_prompt = " ".join(system_prompt.lower().split())
+    return any(
+        flat_prompt[start : start + LEAK_WINDOW] in flat_answer
+        for start in range(0, max(1, len(flat_prompt) - LEAK_WINDOW), 10)
+    )
 
 
 def looks_like_injection(text: str) -> bool:
