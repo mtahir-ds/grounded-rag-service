@@ -10,7 +10,7 @@ import asyncio
 from qdrant_client import AsyncQdrantClient, models
 
 from app.config import Settings, get_settings
-from app.schemas import Chunk, DocumentRecord, RetrievedChunk, UserRecord
+from app.schemas import Chunk, DocumentRecord, RetrievedChunk, Trace, UserRecord
 from app.services.clients import qdrant_client
 from app.services.resilience import call_external
 
@@ -46,6 +46,7 @@ class VectorStore:
             await self._ensure(self._settings.chunks_collection, vectors, ("owner_id", "document_id"))
             await self._ensure(self._settings.documents_collection, {}, ("owner_id",))
             await self._ensure(self._settings.users_collection, {}, ())
+            await self._ensure(self._settings.traces_collection, {}, ("owner_id",))
             self._ready = True
 
     async def _ensure(self, name: str, vectors: object, indexes: tuple[str, ...]) -> None:
@@ -171,6 +172,35 @@ class VectorStore:
             lambda: self.client.retrieve(self._settings.users_collection, ids=[user_id]),
         )
         return UserRecord.model_validate(points[0].payload) if points else None
+
+    async def save_trace(self, trace: Trace) -> None:
+        """Store one monitoring record."""
+        point = models.PointStruct(id=trace.trace_id, vector={}, payload=trace.model_dump(mode="json"))
+        await call_external(
+            SERVICE,
+            lambda: self.client.upsert(self._settings.traces_collection, points=[point], wait=False),
+            attempts=1,
+            timeout=5,
+        )
+
+    async def list_traces(self, owner_id: str, limit: int) -> list[Trace]:
+        """Return up to ``limit`` of the owner's traces, newest first."""
+        traces: list[Trace] = []
+        offset = None
+        while True:
+            points, offset = await call_external(
+                SERVICE,
+                lambda offset=offset: self.client.scroll(
+                    self._settings.traces_collection,
+                    scroll_filter=models.Filter(must=[_match("owner_id", owner_id)]),
+                    limit=500,
+                    offset=offset,
+                    with_payload=True,
+                ),
+            )
+            traces.extend(Trace.model_validate(p.payload) for p in points)
+            if offset is None:
+                return sorted(traces, key=lambda t: t.created_at, reverse=True)[:limit]
 
     async def ping(self) -> None:
         """Fail if the database cannot be reached."""

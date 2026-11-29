@@ -3,7 +3,7 @@
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, FastAPI, File, Response, UploadFile, status
+from fastapi import APIRouter, Depends, FastAPI, File, Request, Response, UploadFile, status
 from fastapi.staticfiles import StaticFiles
 
 from app import http
@@ -16,6 +16,7 @@ from app.schemas import (
     DocumentList,
     DocumentView,
     ErrorResponse,
+    MetricsResponse,
     TokenResponse,
     UserResponse,
 )
@@ -80,9 +81,17 @@ async def delete_document(document_id: uuid.UUID, user_id: UserDep, services: Se
 
 
 @chat.post("/ask", response_model=AskResponse, responses=errors(400, 401, 404, 422, 429, 503))
-async def ask(request: AskRequest, user_id: UserDep, services: ServicesDep):
+async def ask(body: AskRequest, request: Request, user_id: UserDep, services: ServicesDep):
     """Answer a question with citations, or say that the documents do not contain it."""
-    return await services.answers.ask(user_id, request)
+    return await services.telemetry.observe(
+        user_id, request.state.request_id, services.answers.ask(user_id, body)
+    )
+
+
+@system.get("/api/metrics", response_model=MetricsResponse, responses=errors(401, 429, 503))
+async def metrics(user_id: UserDep, services: ServicesDep):
+    """Latency percentiles, tokens, estimated cost and error rate of the caller's questions."""
+    return await services.telemetry.summary(user_id)
 
 
 @system.get("/health", responses=errors(503))

@@ -19,6 +19,7 @@ from app.services.llm import LLMService
 from app.services.ocr import ocr_page
 from app.services.prompt_guard import PromptGuard
 from app.services.vector_store import VectorStore
+from app.telemetry import Telemetry
 
 
 @dataclass
@@ -31,6 +32,7 @@ class Services:
     answers: AnswerService
     auth: AuthService
     limiter: RateLimiter
+    telemetry: Telemetry
 
 
 def build_services(
@@ -55,6 +57,7 @@ def build_services(
         ),
         auth=AuthService(store, settings),
         limiter=RateLimiter(),
+        telemetry=Telemetry(store, settings),
     )
 
 
