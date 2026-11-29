@@ -22,6 +22,8 @@ MIN_PAGE_CHARS = 20  # below this a page with images is treated as scanned
 MAX_OCR_PAGES = 15
 OCR_DPI = 150
 HEADING = re.compile(r"^#{1,6}\s+(.*)")
+# Symbol fonts map bullets to private-use code points that no browser can display.
+PRIVATE_USE = re.compile("[-]")
 
 
 @dataclass
@@ -101,7 +103,8 @@ def _page_text(page: pymupdf.Page) -> str:
         centre = pymupdf.Point((x0 + x1) / 2, (y0 + y1) / 2)
         if kind == 0 and not any(centre in box for box in boxes):
             parts.append((y0, text.strip()))
-    return "\n\n".join(text for _, text in sorted(parts, key=lambda part: part[0]) if text)
+    ordered = sorted(parts, key=lambda part: part[0])
+    return PRIVATE_USE.sub("•", "\n\n".join(text for _, text in ordered if text))
 
 
 def _strip_repeated_lines(pages: list[str]) -> list[str]:
