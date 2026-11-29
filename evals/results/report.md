@@ -1,6 +1,6 @@
 # Evaluation results
 
-Generated 2026-11-29 13:05 UTC.
+Generated 2026-11-29 13:53 UTC.
 
 ## Retrieval: english questions
 
@@ -53,7 +53,7 @@ Generated 2026-11-29 13:05 UTC.
 ## Judge reliability
 
 - Known-answer cases: 10; correctness agreement 1.0, faithfulness agreement 1.0.
-- Human review: 0 answers labelled, agreement None.
+- Human review: 10 answers labelled, agreement 1.0.
 
 ## Selected configuration
 
