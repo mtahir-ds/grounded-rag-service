@@ -33,6 +33,24 @@ class UnsafeFileError(AppError):
     default_message = "The file was rejected because it contains unsafe content."
 
 
+class BlockedQuestionError(AppError):
+    status_code, code = 400, "blocked_question"
+    default_message = (
+        "This question was blocked because it tries to change the assistant's rules "
+        "or access protected information. Ask about the content of your documents."
+    )
+
+
+class UnauthorizedError(AppError):
+    status_code, code = 401, "unauthorized"
+    default_message = "Authentication is required."
+
+
+class UsernameTakenError(AppError):
+    status_code, code = 409, "username_taken"
+    default_message = "This username is already registered."
+
+
 class DocumentNotFoundError(AppError):
     status_code, code = 404, "document_not_found"
     default_message = "Document not found."
