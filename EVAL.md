@@ -70,8 +70,10 @@ easier to verify. The cost is that the scores are not comparable with published 
    extra claim, a partial answer, a false "not in the documents" and an Urdu answer. Agreement:
    **10/10 for correctness and 10/10 for faithfulness**. These cases are short and clear-cut, so this
    shows the judge catches obvious errors, not that it is right on subtle ones.
-2. **Human review:** I grade a sample of real answers in `human_review.csv` and the script reports
-   agreement with the judge. <!-- HUMAN_REVIEW -->
+2. **Human review:** I graded 10 real answers from the selected configuration in
+   `human_review.csv`; my grades matched the judge on **10 of 10**. All 10 sampled answers were graded
+   correct, so this confirms agreement on good answers only. The judge's ability to mark wrong
+   answers down rests on the known-answer test above.
 
 ## 4. Configurations compared
 

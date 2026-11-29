@@ -41,6 +41,7 @@ Attached to the first prompt: the project brief, the grading rubric and my desig
 7. "done, I ran github commands and I took screenshots and saved them in the folder you told me"
 8. "Set up Vercel for me. Fetch https://vercel.com/get-started.md and follow it."
 9. "I have deployed it https://grounded-rag-service.vercel.app/"
+10. "done:" followed by the pasted terminal output of my evaluation run.
 
 <!-- TODO before submission: append any later prompts. -->
 
