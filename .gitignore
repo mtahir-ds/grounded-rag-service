@@ -17,3 +17,6 @@ data/
 evals/.cache/
 demo_files/
 *.log
+
+# Personal study material
+Claude outputs/

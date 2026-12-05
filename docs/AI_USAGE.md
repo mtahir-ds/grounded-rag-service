@@ -42,10 +42,12 @@ Attached to the first prompt: the project brief, the grading rubric and my desig
 8. "Set up Vercel for me. Fetch https://vercel.com/get-started.md and follow it."
 9. "I have deployed it https://grounded-rag-service.vercel.app/"
 10. "done:" followed by the pasted terminal output of my evaluation run.
-
-<!-- TODO before submission: append any later prompts. -->
+11. With two screenshots: "I want you to check our UI, we need to make it more professional and modern. reference online templates if unsure and make it polished and nice like in a real production"
+12. With a screenshot: "build frontend like modern tools chatgpt like them, and show the citations and retrieved chunks in right side of the window(mentioned in the portfolio 1 guidlines) and chat interface in mid position (center) and in left side bar show other stuff, I don't know wether we should include history of chat. and in dashboard(monitoring) there should go total cost I guess."
+13. "what I have to record tell me"
+14. "what I have to submit from in google classroom?"
 
 ## Chat history
 
-The complete chat history is in [chat-history](chat-history/).
-<!-- TODO before submission: export the chat into docs/chat-history/ and remove any keys. -->
+[chat-history/claude-code-chat.md](chat-history/claude-code-chat.md): the Claude Code conversation
+for this project, with tool outputs omitted and keys, email addresses and account names redacted.
