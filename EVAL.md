@@ -184,3 +184,74 @@ The selected configuration had no wrong answers. Failures and weak spots that we
 - One run per configuration; language models are not fully deterministic.
 - Multilingual results rest on 8 questions.
 - Latency was measured from one machine on free tiers.
+
+## 8. Agentic web search
+
+Assignment 7 adds a `web_search` tool that the model may call (design in [DESIGN.md](DESIGN.md)).
+Sections 1 to 7 above measure the original pipeline and were not re-run: they use an `AnswerService`
+without the tool, so their results still apply to `main`.
+
+### Setup
+
+- **Questions:** 12 new ones in [evals/golden_web.json](evals/golden_web.json), kept in a separate file so
+  the 53-question results above stay reproducible. 5 the documents answer (handbook facts that appear
+  once in the corpus), 5 that need the web (capital of Australia, height of Everest, year of Apollo 11,
+  currency of Japan, latest Python release), 2 that neither can answer (a private address and an
+  invented event at the fictional company).
+- **Expected route**, fixed before the run: documents, no search; web, search; neither, search (the
+  documents cannot answer, so the next step is the web) and then admit it. I set the third rule myself
+  and did not change it after seeing the results.
+- **Run:** `python -m evals.evaluate_web`, 3 runs of each question, 36 runs. Production settings
+  (500-token chunks, dense retrieval, threshold 0.55, `gemini-3.5-flash-lite` first), Tavily basic search
+  with 5 results, answers not cached. Raw rows: [evals/results/web_search.json](evals/results/web_search.json).
+- **Checks per run:** did it search; does the answer contain an expected string; are the citations of the
+  right kind (documents: document citations only; web: label, `[W1]` citations and no document
+  citations; neither: no answer and no citations).
+
+### Results
+
+| Group | Runs | Routing accuracy | Content correct | Citations kept separate | Median latency |
+|---|---|---|---|---|---|
+| documents (must not search) | 15 | 93% | 80% | 80% | 1,396 ms |
+| web (must search) | 15 | 100% | 100% | 100% | 4,800 ms |
+| neither (must search, then admit) | 6 | 17% | 100% | 100% | 1,346 ms |
+
+- **Routing accuracy: 83.3% over all 36 runs (30/36). On the 10 questions whose route is clear
+  (documents and web), 96.7% (29/30).**
+- **Extra latency of a web search: about 3.4 s at the median** (4,800 ms with a search against
+  1,355 ms without). The search call itself takes a median of 1,438 ms; the rest is a second model
+  turn (median model time 2,225 ms against 1,012 ms) over a longer prompt. A searched answer uses a
+  median of 2,515 tokens against 1,775.
+- **Means are misleading here.** Four runs took 23 to 62 s because the free Gemini tier answered
+  429 or 504 and the request fell back to the next model. They push the mean without-search latency
+  (8.3 s) above the with-search latency (6.8 s), which is not a real effect, so medians are reported.
+- **Web answers:** all 15 searched, all carried the fixed web label, `[W1]` citations and a URL, none
+  carried a document citation, and all contained the expected fact. This checks that the answer
+  contains the fact, not that the cited page was the best source (see limits).
+
+### Where the agent chose differently, and why
+
+| Case | Runs | What happened | Cause |
+|---|---|---|---|
+| w11, w12 (neither) | 5 of 6 did not search | Said the documents do not contain the answer. | Not clearly an error. The questions ask for private facts about the company in the documents' own domain, and the model judged the web would not have them. The outcome was correct (no answer, no citations, no invented fact), but it differs from the route I defined, so strict accuracy for this group is 17%. In the one run that searched (w12) it also ended in a refusal. |
+| w05 (documents) | 1 of 3 searched | Searched although the handbook answers it, then answered correctly from the document with a document citation only. | Model non-determinism (temperature 0.1); I did not investigate further. The search was wasted (about 3 s and 1 credit), and no web result was shown to the user as evidence. |
+
+A different problem is **content, not routing**: in the documents group 3 of 15 runs answered "not in
+your documents" for questions the handbook answers (w01, w03, w04). All three were served by the Groq
+fallback `openai/gpt-oss-20b` after Gemini returned 429 or 504. The 12 documents runs served by Gemini
+were all correct and correctly cited. So the content score of 80% reflects rate-limit fallbacks, not
+the routing design; but it shows the fallback model is more conservative with this prompt. I have only
+three such runs and have not diagnosed why.
+
+### Limits of this evaluation
+
+- 12 questions repeated three times are not 36 independent samples; the repeats mainly show
+  non-determinism.
+- The web questions are well-known facts, and the one time-sensitive question (Python release) was
+  checked only for a version number, not for being current.
+- Cited sources came from Tavily's basic search and were of mixed quality (for example an Instagram page
+  and a quiz site for Apollo 11 and the yen). The tool does not rank or allow-list sources, so a web
+  answer is labelled and cited but not authoritative.
+- Defence against instructions inside web pages is tested with unit tests on crafted results
+  (`tests/test_web_search.py`), not against a live malicious page.
+- Free-tier rate limits caused fallbacks in 6 of 36 runs; latency was measured from one machine.
