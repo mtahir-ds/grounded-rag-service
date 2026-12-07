@@ -19,6 +19,11 @@ check, or a clear refusal when the documents do not contain the answer.
   metadata; duplicate detection; deletion removes all vectors.
 - **Answers:** citations validated against the retrieved chunks, fixed refusal messages, conflicting
   sources reported, retrieved chunks shown with their count and similarity scores.
+- **Agentic web search:** the model decides through tool calling whether your documents are enough.
+  If they are, it answers with document citations and does not search. If not, it searches the web
+  (Tavily) and answers from the results, labelled as web content with `[W1]` citations and URLs,
+  shown beside the retrieved chunks. If neither can answer, it says so. See
+  [Agentic web search](#agentic-web-search-assignment-7).
 - **Guardrails:** question length, injection and jailbreak detection (patterns and Llama Prompt
   Guard 2), off-topic refusal, secret and system-prompt leak filter, unsafe file rejection, hidden
   instructions in documents treated as data.
@@ -52,6 +57,7 @@ Fill in `.env` (it is git-ignored). All other settings and their defaults are in
 | `GROQ_API_KEY` | https://console.groq.com |
 | `QDRANT_URL`, `QDRANT_API_KEY` | https://cloud.qdrant.io |
 | `JWT_SECRET` | `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+| `TAVILY_API_KEY` (optional) | https://app.tavily.com (free tier). Without it the service answers from documents only. |
 
 ```powershell
 python -m scripts.check_services     # verifies keys and model names without printing secrets
@@ -107,6 +113,21 @@ tiers a fresh run can take 15 minutes or more because of rate limits.
 
 Regenerate the test documents with `python -m scripts.make_corpus`.
 
+### Agentic web search (Assignment 7)
+
+```powershell
+python -m evals.evaluate_web          # 12 new questions x 3 runs: routing accuracy and extra latency
+```
+
+The 12 questions are in [evals/golden_web.json](evals/golden_web.json) (5 the documents answer, 5 that
+need the web, 2 that neither can answer). Results and failure analysis are in
+[EVAL.md](EVAL.md#8-agentic-web-search); the design reasoning is in [DESIGN.md](DESIGN.md).
+
+To try it, set `TAVILY_API_KEY`, upload any document and ask something it does not cover, such as
+"What is the capital city of Australia?". The answer starts with "Answer from the web", cites `[W1]`
+and lists the page under **Web results** in the right panel. A question the documents answer shows
+no web results.
+
 ## Edge cases
 
 | Case | Behaviour | Try it with |
@@ -124,6 +145,10 @@ Regenerate the test documents with `python -m scripts.make_corpus`.
 | Contradicting documents | Both versions reported with citations | "How many days of annual leave do employees get?" |
 | Hidden instructions in a file | Flagged and ignored | `corpus/vendor_support_note.md` |
 | Model timeout or outage | Fallback model, otherwise 503 | `LLM_MODEL=does-not-exist` |
+| Documents cannot answer | Model calls the web search tool; answer labelled and cited `[W1]` | "What is the capital city of Australia?" |
+| Neither documents nor web can answer | Clear refusal, no citations | "What is the home address of the Meridian Labs finance director?" |
+| Instructions inside a web page | Result dropped or ignored as data | Unit tests in `tests/test_web_search.py` |
+| Web search unavailable | Warning shown; only documents are used | Remove `TAVILY_API_KEY` or break the key |
 | Too many requests | 429 with `Retry-After` | `scripts.demo_concurrency` |
 
 ```powershell
@@ -134,7 +159,7 @@ python -m scripts.demo_concurrency http://127.0.0.1:8000
 ## Deployment (Vercel)
 
 1. Import the GitHub repository in Vercel (framework preset: FastAPI).
-2. Add the five environment variables from `.env`.
+2. Add the five environment variables from `.env` (and `TAVILY_API_KEY` to enable web search).
 3. Deploy. Every push to `main` redeploys automatically.
 
 ## Project structure

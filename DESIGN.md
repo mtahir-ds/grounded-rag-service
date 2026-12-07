@@ -129,8 +129,45 @@ with citations, retrieved chunks, scores, tokens and timings → trace stored.
 - The code does not trust the model: invalid citations are removed, an answer without a valid
   citation becomes a refusal, and refusal texts are fixed strings.
 - **General knowledge is deliberately not used.** The brief allows it, but mixing it in would make
-  claims unverifiable.
+  claims unverifiable. With web search enabled the model may use search results instead, always
+  cited and labelled as web content (see below).
 - **Trade-off:** strictness can refuse questions that a looser prompt would answer.
+
+### Agentic web search
+
+When the documents cannot answer, the model may search the web. This is the only change in
+behaviour from the submitted pipeline and it is off unless `TAVILY_API_KEY` is set.
+
+- **Flow:** the retrieved passages (possibly none) and the question go to the model together with one
+  tool, `web_search(query)`. The model either answers from the passages, calls the tool once and
+  answers from the results, or says that neither source can answer. After a search, the next turn
+  cannot call tools again, so cost and latency are bounded at two model turns and one search.
+- **Why the LLM decides, not a rule:** a similarity threshold cannot tell "not covered" from
+  "covered". In the evaluation, "What is the dental insurance limit?" retrieved three chunks scoring
+  0.5552 to 0.5725, above the 0.55 threshold, although no document mentions dental cover, while
+  answerable questions can score barely higher. Scores also differ by language and corpus, and a
+  keyword list misses paraphrases. Only the model reads the passages next to the question, so it can
+  see that they are on topic but do not contain the answer, or that only part of a question is
+  covered. The assignment also requires the decision to be made through tool calling.
+- **Tool choice, Tavily:** free tier (1,000 credits a month, no card), one HTTPS call, and structured
+  results (title, URL, text) that I number, filter and show separately. Rejected: Groq's built-in
+  browser search and Gemini's Google Search grounding, because the search happens inside the
+  model, so the results cannot be numbered, filtered for injected instructions, or kept apart from
+  document citations; scraping DuckDuckGo, which is unreliable from serverless IP addresses.
+- **Separation:** document citations are `[1]`, web citations are `[W1]`. Web citations are
+  validated like document ones, a web result cited as `[1]` is removed, an answer that uses the web
+  starts with a fixed label written by the code, and the interface lists web results under their own
+  heading beside the retrieved chunks.
+- **Untrusted results:** the query is written from the question only. Results keep at most 1,200
+  characters, must be `http(s)` pages, are de-duplicated, and are dropped if they contain
+  instruction-like text. They are wrapped in blocks their text cannot close and declared data in the
+  prompt. A failed search is reported as a warning and the model is told not to guess.
+- **Models:** the same Gemini to Gemini to Groq chain, with provider-neutral messages so a fallback
+  can continue a conversation that another model started. JSON mode cannot be combined with tools,
+  so these turns ask for JSON in the prompt and parse it leniently.
+- **Trade-offs:** the question text (as a search query) leaves the service; the decision is not
+  deterministic, so it is measured in [EVAL.md](EVAL.md) rather than assumed; a searched answer costs
+  one more model turn and the search call.
 
 ### Backend and frontend
 
