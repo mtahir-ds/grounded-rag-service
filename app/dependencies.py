@@ -19,6 +19,7 @@ from app.services.llm import LLMService
 from app.services.ocr import ocr_page
 from app.services.prompt_guard import PromptGuard
 from app.services.vector_store import VectorStore
+from app.services.web_search import WebSearch
 from app.telemetry import Telemetry
 
 
@@ -42,9 +43,11 @@ def build_services(
     llm: LLMService | None = None,
     guard: PromptGuard | None = None,
     ocr: OcrFunction = ocr_page,
+    web: WebSearch | None = None,
 ) -> Services:
     """Create the service graph; tests pass offline replacements."""
     settings = settings or get_settings()
+    web = web or (WebSearch(settings) if settings.web_search_ready else None)
     store = store or VectorStore(settings=settings)
     embedder = embedder or Embedder(settings=settings)
     retriever = Retriever(store, embedder, settings)
@@ -53,7 +56,7 @@ def build_services(
         store=store,
         ingestion=IngestionService(store, embedder, ocr, settings),
         answers=AnswerService(
-            retriever, llm or LLMService(settings), guard or PromptGuard(settings), settings
+            retriever, llm or LLMService(settings), guard or PromptGuard(settings), settings, web
         ),
         auth=AuthService(store, settings),
         limiter=RateLimiter(),

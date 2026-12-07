@@ -22,15 +22,20 @@
 
   function Answer({ item, selected, onShow }) {
     const { response } = item;
-    const [label, tone] = STATUS[response.status] ?? [response.status, "warning"];
+    let [label, tone] = STATUS[response.status] ?? [response.status, "warning"];
+    const webSources = response.web_sources ?? [];
+    if (response.answer_source === "web") [label, tone] = ["Answered from the web", "web"];
+    else if (response.answer_source === "documents_and_web") [label, tone] = ["Documents and web", "web"];
+    else if (response.status === "not_found" && response.web_searched) label = "Not in your documents or on the web";
     return html`
       <div className="answer-body">
         <span className=${`badge ${tone}`}>${label}</span>
+        ${response.web_searched && html`<span className="badge">Searched the web</span>`}
         <div className="prose"><${RichText} text=${response.answer} onCite=${(marker) => onShow(item.id, marker)} /></div>
         ${response.warnings.map((w) => html`<${Alert} key=${w} kind="warning">${w}<//>`)}
         <button type="button" className=${`sources-btn ${selected ? "active" : ""}`} onClick=${() => onShow(item.id)}>
           <${Icon} name="quote" size=${15} />
-          ${response.citations.length} citation(s) · ${response.chunk_count} retrieved chunk(s)
+          ${response.citations.length} citation(s) · ${response.chunk_count} retrieved chunk(s)${webSources.length ? ` · ${webSources.length} web result(s)` : ""}
         </button>
         <div className="meta">
           ${response.model && html`<span>${response.model}</span>`}
@@ -51,8 +56,8 @@
           <span className="mark"><${Icon} name="logo" size=${16} /></span>
           ${item.response ? html`<${Answer} item=${item} selected=${selected} onShow=${onShow} />`
             : item.error ? html`<div className="answer-body"><${Alert}>${item.error}<//></div>`
-            : html`<div className="answer-body"><div className="typing" aria-label="Searching your documents">
-                <i></i><i></i><i></i><span>Searching your documents…</span></div></div>`}
+            : html`<div className="answer-body"><div className="typing" aria-label="Checking your documents">
+                <i></i><i></i><i></i><span>Checking your documents…</span></div></div>`}
         </div>
       </article>`;
   }
@@ -94,7 +99,7 @@
                 <span className="mark large"><${Icon} name="logo" size=${28} /></span>
                 <h2>Ask your documents</h2>
                 <p>${documentCount
-                  ? "Answers come only from your files, with citations you can check."
+                  ? "Answers come from your files with citations you can check. If they are not enough, the assistant may search the web and label those answers."
                   : "Upload a document from the sidebar, then ask a question about it."}</p>
                 <div className="suggestions">
                   ${SUGGESTIONS.map((s) => html`<button type="button" key=${s} onClick=${() => send(s)}>${s}</button>`)}

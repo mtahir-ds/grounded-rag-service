@@ -136,6 +136,16 @@ class SourceView(BaseModel):
     cited: bool = False
 
 
+class WebSource(BaseModel):
+    """A web search result, kept apart from the document sources."""
+
+    marker: int  # number used by web citations such as [W1]
+    title: str
+    url: str
+    snippet: str
+    cited: bool = False
+
+
 class Usage(BaseModel):
     input_tokens: int = 0
     output_tokens: int = 0
@@ -150,6 +160,9 @@ class AskResponse(BaseModel):
     citations: list[SourceView]
     chunk_count: int
     retrieved_chunks: list[SourceView]
+    answer_source: str = "none"  # documents | web | documents_and_web | none
+    web_searched: bool = False  # the model chose to call the web search tool
+    web_sources: list[WebSource] = []
     warnings: list[str] = []
     model: str | None = None
     usage: Usage = Usage()

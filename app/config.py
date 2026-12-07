@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     qdrant_url: str = ""
     qdrant_api_key: SecretStr = SecretStr("")
     jwt_secret: SecretStr = SecretStr("")
+    tavily_api_key: SecretStr = SecretStr("")  # web search tool; optional
 
     # Models
     # Answer models are tried in order: primary, Gemini fallback, then Groq
@@ -69,6 +70,12 @@ class Settings(BaseSettings):
     prompt_guard_enabled: bool = True
     prompt_guard_threshold: float = 0.9
 
+    # Agentic web search: the model may call a web_search tool when the documents are not enough
+    web_search_enabled: bool = True  # takes effect only when TAVILY_API_KEY is set
+    web_search_max_results: int = 5
+    web_search_timeout_seconds: float = 10.0
+    web_snippet_chars: int = 1200  # per result, limits prompt size and injection surface
+
     # Limits (Vercel rejects request bodies above 4.5 MB)
     max_upload_mb: int = 4
     max_pages: int = 200
@@ -88,6 +95,11 @@ class Settings(BaseSettings):
     access_token_minutes: int = 60
 
     log_level: str = "INFO"
+
+    @property
+    def web_search_ready(self) -> bool:
+        """True when the web search tool can be offered to the model."""
+        return self.web_search_enabled and bool(self.tavily_api_key.get_secret_value())
 
 
 @lru_cache

@@ -55,13 +55,17 @@
   const fileSize = (bytes) =>
     bytes < 1048576 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
 
-  /* Inline formatting: **bold**, `code` and [n] citations. Output is React text, never raw HTML. */
+  /* Inline formatting: **bold**, `code`, [n] document citations and [W1] web citations.
+     Output is React text, never raw HTML. */
   function inline(text, onCite) {
-    return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[\d+\])/).map((part, index) => {
-      const cite = part.match(/^\[(\d+)\]$/);
+    return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[W?\d+\])/).map((part, index) => {
+      const cite = part.match(/^\[(W?)(\d+)\]$/);
       if (cite) {
-        return html`<button key=${index} type="button" className="cite" title=${`Show source ${cite[1]}`}
-          onClick=${() => onCite(Number(cite[1]))}>${cite[1]}</button>`;
+        const web = cite[1] === "W";
+        const marker = web ? `W${cite[2]}` : Number(cite[2]);
+        return html`<button key=${index} type="button" className=${`cite ${web ? "web" : ""}`}
+          title=${web ? `Show web result ${cite[2]}` : `Show source ${cite[2]}`}
+          onClick=${() => onCite(marker)}>${web ? `W${cite[2]}` : cite[2]}</button>`;
       }
       if (part.startsWith("**") && part.endsWith("**")) return h("strong", { key: index }, part.slice(2, -2));
       if (part.startsWith("`") && part.endsWith("`")) return h("code", { key: index }, part.slice(1, -1));

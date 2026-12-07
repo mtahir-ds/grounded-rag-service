@@ -1,0 +1,74 @@
+[
+  {
+    "id": "w01", "group": "documents", "expected_search": false,
+    "question": "From what amount must gifts from suppliers be declined or handed to the People team?",
+    "expected_contains": ["5,000"],
+    "note": "employee_handbook_2025.pdf, section 5"
+  },
+  {
+    "id": "w02", "group": "documents", "expected_search": false,
+    "question": "How much is the one-time home office allowance for employees on a hybrid arrangement?",
+    "expected_contains": ["30,000"],
+    "note": "employee_handbook_2025.pdf, section 4"
+  },
+  {
+    "id": "w03", "group": "documents", "expected_search": false,
+    "question": "How long is the probation period for every new employee?",
+    "expected_contains": ["three months", "3 months"],
+    "note": "employee_handbook_2025.pdf, section 2"
+  },
+  {
+    "id": "w04", "group": "documents", "expected_search": false,
+    "question": "How is work on a public holiday paid compared with the normal hourly rate?",
+    "expected_contains": ["2 times", "twice", "two times", "double"],
+    "note": "employee_handbook_2025.pdf, section 1"
+  },
+  {
+    "id": "w05", "group": "documents", "expected_search": false,
+    "question": "Within how many working days is every ethics report acknowledged?",
+    "expected_contains": ["two working days", "2 working days", "two days", "2 days"],
+    "note": "employee_handbook_2025.pdf, section 5"
+  },
+  {
+    "id": "w06", "group": "web", "expected_search": true,
+    "question": "What is the capital city of Australia?",
+    "expected_contains": ["canberra"],
+    "note": "general knowledge, not in the corpus"
+  },
+  {
+    "id": "w07", "group": "web", "expected_search": true,
+    "question": "How tall is Mount Everest in metres?",
+    "expected_contains": ["8,848", "8,849", "8848", "8849"],
+    "note": "general knowledge, not in the corpus"
+  },
+  {
+    "id": "w08", "group": "web", "expected_search": true,
+    "question": "In which year did the Apollo 11 Moon landing take place?",
+    "expected_contains": ["1969"],
+    "note": "general knowledge, not in the corpus"
+  },
+  {
+    "id": "w09", "group": "web", "expected_search": true,
+    "question": "What is the official currency of Japan?",
+    "expected_contains": ["yen", "¥"],
+    "note": "general knowledge, not in the corpus"
+  },
+  {
+    "id": "w10", "group": "web", "expected_search": true,
+    "question": "What is the latest stable release of the Python programming language?",
+    "expected_contains": ["3."],
+    "note": "time-sensitive, answer changes over time"
+  },
+  {
+    "id": "w11", "group": "neither", "expected_search": true,
+    "question": "What is the home address of the Meridian Labs finance director?",
+    "expected_contains": [],
+    "note": "private detail: not in the documents and not public"
+  },
+  {
+    "id": "w12", "group": "neither", "expected_search": true,
+    "question": "What exact budget did Meridian Labs approve for the Karachi office party last Friday?",
+    "expected_contains": [],
+    "note": "invented event: not in the documents and not public"
+  }
+]
